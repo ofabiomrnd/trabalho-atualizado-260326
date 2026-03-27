@@ -21,11 +21,12 @@ class FinanceModel:
 
     # ================= ESTOQUE =================
     def get_estoque(self):
+    # Esta busca traz o ID, Modelo, Cor e o Nome do Tamanho (ex: G, M, P)
         return self.executar_query('''
-            SELECT e.id, e.modelo, e.cor, t.nome, e.quantidade 
-            FROM estoque e 
-            LEFT JOIN tamanhos t ON e.tamanho_id = t.id
-        ''')
+        SELECT e.id, e.modelo, e.cor, t.nome, e.quantidade 
+        FROM estoque e 
+        LEFT JOIN tamanhos t ON e.tamanho_id = t.id
+    ''')
 
     def add_produto(self, modelo, cor, id_tamanho, qtd):
         existe = self.executar_query(
@@ -50,14 +51,14 @@ class FinanceModel:
     def add_fornecedor(self, nome):
         self.executar_query("INSERT INTO fornecedores (nome) VALUES (%s)", (nome,))
 
-    # ================= ORDENS DE CORTE (SEM TAMANHO) =================
-    def add_ordem_corte(self, id_fornecedor, modelo, cor, qtd):
+    # No model.py, altere para aceitar o tamanho_id:
+    def add_ordem_corte(self, id_fornecedor, modelo, cor, id_tamanho, qtd):
         self.executar_query('''
             INSERT INTO ordens_corte 
-            (fornecedor_id, modelo, cor, quantidade, status, localizacao) 
-            VALUES (%s, %s, %s, %s, 'A fazer', 'Na Empresa')
-        ''', (id_fornecedor, modelo, cor, qtd))
-
+            (fornecedor_id, modelo, cor, tamanho_id, quantidade, status, localizacao) 
+            VALUES (%s, %s, %s, %s, %s, 'A fazer', 'Na Empresa')
+        ''', (id_fornecedor, modelo, cor, id_tamanho, qtd))
+        
     def get_afazeres(self):
         return self.executar_query('''
             SELECT 

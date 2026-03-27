@@ -8,4 +8,3 @@ if __name__ == "__main__":
     controller = FinanceController(model, view)
 
     view.mainloop()
-    

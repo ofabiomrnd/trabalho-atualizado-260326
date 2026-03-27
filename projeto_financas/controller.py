@@ -8,7 +8,7 @@ class FinanceController:
         self.carrinho = []
         self.lote_corte = []
 
-        # 🔗 liga botões (mantido)
+        # 🔗 liga botões
         self.view.btn_add_produto.config(command=self.save_produto)
         self.view.btn_del_produto.config(command=self.excluir_produto)
         self.view.btn_add_tamanho.config(command=self.save_tamanho)
@@ -43,17 +43,14 @@ class FinanceController:
 
     def lancar_lote_no_banco(self):
         f = self.view.cb_corte_fornecedor.get()
-
         if not f or not self.lote_corte:
             return messagebox.showwarning("Erro", "Faltam itens ou oficina!")
 
         id_f = f.split(" - ")[0]
-
         for item in self.lote_corte:
             self.model.add_ordem_corte(id_f, item[0], item[1], item[2], item[3])
 
         self.lote_corte = []
-
         for i in self.view.tab_lote_temp.get_children():
             self.view.tab_lote_temp.delete(i)
 
@@ -82,22 +79,37 @@ class FinanceController:
             self.model.atualizar_corte_estagio(id_o, "Concluído", "Pronto p/ Estoque")
             self.refresh_all()
 
-    # ================= VENDAS =================
+    # ================= VENDAS (ATUALIZADO) =================
     def add_ao_carrinho(self):
         try:
-            p_sel = self.view.cb_venda_produto.get()
-            qtd = int(self.view.e_qtd_venda.get())
+            m = self.view.cb_venda_modelo.get()
+            c = self.view.cb_venda_cor.get()
+            t = self.view.cb_venda_tamanho.get()
+            qtd = self.view.e_qtd_venda.get()
 
-            if p_sel and qtd > 0:
-                p_id, p_nome = p_sel.split(" - ")
-                self.carrinho.append({'id': p_id, 'nome': p_nome, 'qtd': qtd})
+            if m and c and t and qtd:
+                # Busca no estoque o ID que bate com Modelo, Cor e Tamanho
+                estoque = self.model.get_estoque()
+                produto_encontrado = None
+                for p in estoque:
+                    if str(p[1]) == m and str(p[2]) == c and str(p[3]) == t:
+                        produto_encontrado = p
+                        break
+                
+                if produto_encontrado:
+                    p_id = produto_encontrado[0]
+                    p_desc = f"{m} ({c}) [{t}]"
+                    self.carrinho.append({'id': p_id, 'nome': p_desc, 'qtd': int(qtd)})
 
-                self.update_tab(
-                    self.view.tab_carrinho,
-                    [(i['id'], i['nome'], i['qtd']) for i in self.carrinho]
-                )
-        except:
-            messagebox.showerror("Erro", "Dados incorretos!")
+                    self.update_tab(
+                        self.view.tab_carrinho,
+                        [(i['id'], i['nome'], i['qtd']) for i in self.carrinho]
+                    )
+                    self.view.e_qtd_venda.delete(0, 'end')
+                else:
+                    messagebox.showerror("Erro", "Este produto não existe no estoque!")
+        except Exception as e:
+            messagebox.showerror("Erro", f"Erro ao adicionar: {e}")
 
     def finalizar(self):
         cli = self.view.cb_venda_cliente.get()
@@ -147,9 +159,10 @@ class FinanceController:
         self.model.add_fornecedor(self.view.e_nome_fornecedor.get())
         self.refresh_all()
 
-    # ================= REFRESH =================
+    # ================= REFRESH (ATUALIZADO) =================
     def refresh_all(self):
-        self.update_tab(self.view.tab_estoque, self.model.get_estoque())
+        estoque = self.model.get_estoque()
+        self.update_tab(self.view.tab_estoque, estoque)
         self.update_tab(self.view.tab_tamanhos, self.model.get_tamanhos())
         self.update_tab(self.view.tab_clientes, self.model.get_clientes())
         self.update_tab(self.view.tab_vendedores, self.model.get_vendedores())
@@ -158,10 +171,19 @@ class FinanceController:
         self.update_tab(self.view.tab_afazeres, self.model.get_afazeres())
         self.update_tab(self.view.tab_ordens_corte, self.model.get_em_producao())
 
-        tams = [t[1] for t in self.model.get_tamanhos()]
-        self.view.cb_tamanhos['values'] = tams
-        self.view.cb_corte_tamanho['values'] = tams
-        self.view.cb_venda_produto['values'] = [f"{p[0]} - {p[1]}" for p in self.model.get_estoque()]
+        # Preenche os Comboboxes da Venda com o que tem no estoque
+        modelos = sorted(list(set([str(p[1]) for p in estoque])))
+        cores = sorted(list(set([str(p[2]) for p in estoque])))
+        tams_estoque = sorted(list(set([str(p[3]) for p in estoque])))
+
+        self.view.cb_venda_modelo['values'] = modelos
+        self.view.cb_venda_cor['values'] = cores
+        self.view.cb_venda_tamanho['values'] = tams_estoque
+
+        # Restante dos dados
+        tams_geral = [t[1] for t in self.model.get_tamanhos()]
+        self.view.cb_tamanhos['values'] = tams_geral
+        self.view.cb_corte_tamanho['values'] = tams_geral
         self.view.cb_venda_cliente['values'] = [f"{cl[0]} - {cl[1]}" for cl in self.model.get_clientes()]
         self.view.cb_venda_vendedor['values'] = [f"{v[0]} - {v[1]}" for v in self.model.get_vendedores()]
         self.view.cb_corte_fornecedor['values'] = [f"{f[0]} - {f[1]}" for f in self.model.get_fornecedores()]

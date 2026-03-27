@@ -15,10 +15,16 @@ class FinanceView(tk.Tk):
         tab1 = tk.Frame(self.tabs)
         self.tabs.add(tab1, text="Estoque")
 
+        tk.Label(tab1, text="Modelo:").pack()
         self.e_modelo = tk.Entry(tab1); self.e_modelo.pack()
+        
+        tk.Label(tab1, text="Cor:").pack()
         self.e_cor = tk.Entry(tab1); self.e_cor.pack()
+        
+        tk.Label(tab1, text="Quantidade:").pack()
         self.e_quantidade = tk.Entry(tab1); self.e_quantidade.pack()
 
+        tk.Label(tab1, text="Tamanho:").pack()
         self.cb_tamanhos = ttk.Combobox(tab1); self.cb_tamanhos.pack()
 
         self.btn_add_produto = tk.Button(tab1, text="Adicionar Produto"); self.btn_add_produto.pack()
@@ -33,6 +39,7 @@ class FinanceView(tk.Tk):
         tab2 = tk.Frame(self.tabs)
         self.tabs.add(tab2, text="Tamanhos")
 
+        tk.Label(tab2, text="Nome do Tamanho:").pack()
         self.e_nome_tamanho = tk.Entry(tab2); self.e_nome_tamanho.pack()
         self.btn_add_tamanho = tk.Button(tab2, text="Adicionar Tamanho"); self.btn_add_tamanho.pack()
 
@@ -45,7 +52,10 @@ class FinanceView(tk.Tk):
         tab3 = tk.Frame(self.tabs)
         self.tabs.add(tab3, text="Clientes")
 
+        tk.Label(tab3, text="Nome do Cliente:").pack()
         self.e_nome_cliente = tk.Entry(tab3); self.e_nome_cliente.pack()
+        
+        tk.Label(tab3, text="CPF:").pack()
         self.e_cpf_cliente = tk.Entry(tab3); self.e_cpf_cliente.pack()
         self.btn_add_cliente = tk.Button(tab3, text="Adicionar Cliente"); self.btn_add_cliente.pack()
 
@@ -58,6 +68,7 @@ class FinanceView(tk.Tk):
         tab4 = tk.Frame(self.tabs)
         self.tabs.add(tab4, text="Vendedores")
 
+        tk.Label(tab4, text="Nome do Vendedor:").pack()
         self.e_nome_vendedor = tk.Entry(tab4); self.e_nome_vendedor.pack()
         self.btn_add_vendedor = tk.Button(tab4, text="Adicionar Vendedor"); self.btn_add_vendedor.pack()
 
@@ -70,6 +81,7 @@ class FinanceView(tk.Tk):
         tab5 = tk.Frame(self.tabs)
         self.tabs.add(tab5, text="Fornecedores")
 
+        tk.Label(tab5, text="Nome do Fornecedor:").pack()
         self.e_nome_fornecedor = tk.Entry(tab5); self.e_nome_fornecedor.pack()
         self.btn_add_fornecedor = tk.Button(tab5, text="Adicionar Fornecedor"); self.btn_add_fornecedor.pack()
 
@@ -78,20 +90,32 @@ class FinanceView(tk.Tk):
             self.tab_fornecedores.heading(col, text=col)
         self.tab_fornecedores.pack(fill="both", expand=True)
 
-        # ================= VENDAS =================
+        # ================= VENDAS (ATUALIZADO) =================
         tab6 = tk.Frame(self.tabs)
         self.tabs.add(tab6, text="Vendas")
 
-        self.cb_venda_produto = ttk.Combobox(tab6); self.cb_venda_produto.pack()
+        tk.Label(tab6, text="Modelo:").pack()
+        self.cb_venda_modelo = ttk.Combobox(tab6); self.cb_venda_modelo.pack()
+        
+        tk.Label(tab6, text="Cor:").pack()
+        self.cb_venda_cor = ttk.Combobox(tab6); self.cb_venda_cor.pack()
+        
+        tk.Label(tab6, text="Tamanho:").pack()
+        self.cb_venda_tamanho = ttk.Combobox(tab6); self.cb_venda_tamanho.pack()
+        
+        tk.Label(tab6, text="Quantidade:").pack()
         self.e_qtd_venda = tk.Entry(tab6); self.e_qtd_venda.pack()
         self.btn_add_item = tk.Button(tab6, text="Adicionar ao Carrinho"); self.btn_add_item.pack()
 
+        tk.Label(tab6, text="Selecionar Cliente:").pack()
         self.cb_venda_cliente = ttk.Combobox(tab6); self.cb_venda_cliente.pack()
+        
+        tk.Label(tab6, text="Selecionar Vendedor:").pack()
         self.cb_venda_vendedor = ttk.Combobox(tab6); self.cb_venda_vendedor.pack()
         self.btn_concluir = tk.Button(tab6, text="Finalizar Venda"); self.btn_concluir.pack()
 
-        self.tab_carrinho = ttk.Treeview(tab6, columns=("ID","Nome","Qtd"), show="headings")
-        for col in ("ID","Nome","Qtd"):
+        self.tab_carrinho = ttk.Treeview(tab6, columns=("ID","Descrição","Qtd"), show="headings")
+        for col in ("ID","Descrição","Qtd"):
             self.tab_carrinho.heading(col, text=col)
         self.tab_carrinho.pack(fill="both", expand=True)
 
@@ -104,13 +128,21 @@ class FinanceView(tk.Tk):
         tab7 = tk.Frame(self.tabs)
         self.tabs.add(tab7, text="Corte")
 
+        tk.Label(tab7, text="Modelo:").pack()
         self.e_corte_modelo = tk.Entry(tab7); self.e_corte_modelo.pack()
+        
+        tk.Label(tab7, text="Cor:").pack()
         self.e_corte_cor = tk.Entry(tab7); self.e_corte_cor.pack()
+        
+        tk.Label(tab7, text="Tamanho:").pack()
         self.cb_corte_tamanho = ttk.Combobox(tab7); self.cb_corte_tamanho.pack()
+        
+        tk.Label(tab7, text="Quantidade:").pack()
         self.e_corte_qtd = tk.Entry(tab7); self.e_corte_qtd.pack()
 
         self.btn_add_ao_lote = tk.Button(tab7, text="Adicionar ao Lote"); self.btn_add_ao_lote.pack()
 
+        tk.Label(tab7, text="Fornecedor:").pack()
         self.cb_corte_fornecedor = ttk.Combobox(tab7); self.cb_corte_fornecedor.pack()
         self.btn_lancar_corte = tk.Button(tab7, text="Enviar Lote"); self.btn_lancar_corte.pack()
 
@@ -133,4 +165,4 @@ class FinanceView(tk.Tk):
 
         self.btn_enviar_costura = tk.Button(tab7, text="Enviar Costura"); self.btn_enviar_costura.pack()
         self.btn_concluir_corte = tk.Button(tab7, text="Concluir Corte"); self.btn_concluir_corte.pack()
-        
+
